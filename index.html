@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1B365D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="自強活動試算">
+  <meta name="format-detection" content="telephone=no">
+  <title>瑞城國小115學年度自強活動｜單戶費用試算器</title>
+
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // 自訂主題色彩與字型設定（呼應野柳海岸與九份山城的沉穩配色）
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#1B365D',
+              dark: '#122440',
+              light: '#274A7E'
+            },
+            tealbrand: {
+              DEFAULT: '#2E6B8A',
+              light: '#4A8BA8',
+              soft: '#EEF4F8'
+            },
+            sand: {
+              DEFAULT: '#C88A3B',
+              light: '#E3B06B',
+              soft: '#FFF8E6'
+            },
+            linegreen: {
+              DEFAULT: '#06C755',
+              dark: '#05A847'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 4px 20px -4px rgba(27, 54, 93, 0.08), 0 2px 6px -1px rgba(27, 54, 93, 0.04)',
+            card: '0 10px 30px -8px rgba(27, 54, 93, 0.16)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- 載入 Inter 與繁體中文字型 Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* 手機版基礎觸控與滾動體驗最佳化 */
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      background-color: #F4F7FA;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 32px;
+      }
+    }
+    /* 防止 iOS Safari 點擊輸入框時自動放大畫面：統一至少 16px */
+    input, textarea, select {
+      font-size: 16px;
+    }
+    /* 隱藏橫向捲動列的捲軸（保留滑動功能） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 隱藏數字輸入框預設上下箭頭 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* 安全區域支援（iPhone 瀏海與底部橫條） */
+    .safe-top {
+      padding-top: max(1rem, env(safe-area-inset-top));
+    }
+    .safe-bottom-bar {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    /* 按鈕微動畫與零雙擊縮放延遲 */
+    .tap-btn {
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.95);
+    }
+    /* Toast 提示淡入淡出動畫 */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+    /* Accordion 展開符號旋轉 */
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+    .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+    /* Modal 進場動畫 */
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-pop {
+      animation: modalPop 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden">
+
+  <!-- 頂部深海藍漸層橫幅 -->
+  <header class="bg-gradient-to-br from-navy-dark via-navy to-tealbrand text-white shadow-md safe-top">
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-xs font-medium backdrop-blur-sm">
+              116/3/6（六）～3/7（日）
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-sand/90 text-white text-xs font-semibold">
+              無補助・全額自費
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+            單戶費用試算器
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-100/90 mt-0.5 truncate">
+            瑞城國小 115學年度自強活動｜野柳・深澳・九份二日遊
+          </p>
+        </div>
+
+        <!-- 頂部功能按鈕：歸零 / 單價設定 -->
+        <div class="flex items-center gap-2 shrink-0 pt-1">
+          <button type="button" id="btnOpenSettings"
+            class="tap-btn inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20"
+            title="單價與匯款設定" aria-label="單價與匯款設定">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </button>
+          <button type="button" id="btnResetAll"
+            class="tap-btn inline-flex items-center justify-center px-3 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 gap-1"
+            title="歸零重填" aria-label="歸零重填">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span class="hidden sm:inline">歸零</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 常見家庭快速套用標籤（手機可左右滑動） -->
+      <div class="mt-3 pt-3 border-t border-white/15">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <span class="text-xs text-sky-200 font-medium shrink-0">快選：</span>
+          <button type="button" data-preset="2a" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">2大</button>
+          <button type="button" data-preset="1a1k5" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">1大1小(5-12)</button>
+          <button type="button" data-preset="2a1k0" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">2大1小(0-3)</button>
+          <button type="button" data-preset="2a1k3" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">2大1小(3-5)</button>
+          <button type="button" data-preset="2a1k5" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-sand/90 hover:bg-sand text-xs font-semibold text-white border border-white/25">2大1小(5-12)</button>
+          <button type="button" data-preset="3a" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">3大</button>
+          <button type="button" data-preset="2a2k5" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">2大2小(皆5-12)</button>
+          <button type="button" data-preset="4a" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">4大</button>
+          <button type="button" data-preset="4a1k0" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">4大1小(0-3)</button>
+          <button type="button" data-preset="5a" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">5大(皆佔床)</button>
+          <button type="button" data-preset="share1" class="preset-btn tap-btn shrink-0 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-medium text-white border border-white/15">1大併房</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容容器（手機單欄、電腦雙欄） -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- 左欄：輸入與自動檢核 -->
+      <div class="lg:col-span-6 space-y-4">
+
+        <!-- 卡片 1：委員／家長資料 + 生日快查 -->
+        <section class="bg-white rounded-2xl shadow-soft border border-slate-200/80 p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-tealbrand-soft text-tealbrand inline-flex items-center justify-center text-xs font-extrabold">1</span>
+              委員／家長姓名（選填）
+            </h2>
+            <button type="button" id="btnOpenAgeChecker"
+              class="tap-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-tealbrand-soft text-tealbrand hover:bg-sky-100 text-xs font-semibold">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              生日查年齡層
+            </button>
+          </div>
+          <div class="relative">
+            <input type="text" id="inputName" placeholder="例如：王大明（留空則顯示「您」）"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-sand-soft/60 border border-amber-300/80 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-tealbrand/30 focus:border-tealbrand transition">
+            <button type="button" id="btnClearName"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 items-center justify-center"
+              aria-label="清除姓名">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          <p id="priceModifiedHint" class="hidden mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+            已套用自訂單價設定（可在右上角「設定」恢復估價單預設值）。
+          </p>
+        </section>
+
+        <!-- 卡片 2：參加人數（各年齡層） -->
+        <section class="bg-white rounded-2xl shadow-soft border border-slate-200/80 p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-tealbrand-soft text-tealbrand inline-flex items-center justify-center text-xs font-extrabold">2</span>
+              參加人數（全員皆含車位）
+            </h2>
+            <span class="text-xs font-semibold text-tealbrand bg-tealbrand-soft px-2.5 py-1 rounded-full tabular-nums">
+              共 <span id="badgeTotalPax">3</span> 人
+            </span>
+          </div>
+
+          <div class="divide-y divide-slate-100" id="paxRowsContainer">
+            <!-- 由 JS 動態渲染四個年齡層列，確保價格連動一致 -->
+          </div>
+        </section>
+
+        <!-- 卡片 3：住宿房型與素食 -->
+        <section class="bg-white rounded-2xl shadow-soft border border-slate-200/80 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-tealbrand-soft text-tealbrand inline-flex items-center justify-center text-xs font-extrabold">3</span>
+              住宿房型選擇
+            </h2>
+            <button type="button" id="btnAutoRoom"
+              class="tap-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-navy text-white hover:bg-navy-light text-xs font-semibold shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+              智慧配房
+            </button>
+          </div>
+
+          <!-- 訂房模式切換：整間訂房 vs 單人併房均分 -->
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 mb-3" role="tablist" aria-label="訂房計價模式">
+            <button type="button" id="modeBtnRoom" role="tab" aria-selected="true"
+              class="tap-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-navy shadow-sm">
+              整間訂房（一般家庭）
+            </button>
+            <button type="button" id="modeBtnShare" role="tab" aria-selected="false"
+              class="tap-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-600">
+              併房均分（按床位）
+            </button>
+          </div>
+
+          <p id="modeHintText" class="text-xs text-slate-500 mb-2">
+            薆悅酒店野柳渡假館｜假日整間計價，依房型贈翌日早餐。
+          </p>
+
+          <div class="divide-y divide-slate-100" id="roomRowsContainer">
+            <!-- 由 JS 動態渲染房型列 -->
+          </div>
+
+          <!-- 素食需求獨立欄位 -->
+          <div class="mt-3 pt-3 border-t border-dashed border-slate-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-semibold text-slate-800">素食人數</span>
+                <span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">備註用</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">另行計費，不計入下方總金額</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-field="veg" data-delta="-1"
+                class="stepper-btn tap-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xl flex items-center justify-center border border-slate-200"
+                aria-label="減少素食人數">−</button>
+              <input type="number" id="inputVeg" min="0" inputmode="numeric" value="0"
+                class="w-12 h-11 text-center font-bold text-navy bg-sand-soft/70 border border-amber-300/80 rounded-xl tabular-nums focus:outline-none focus:ring-2 focus:ring-tealbrand/30"
+                aria-label="素食人數">
+              <button type="button" data-field="veg" data-delta="1"
+                class="stepper-btn tap-btn w-11 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xl flex items-center justify-center shadow-sm"
+                aria-label="增加素食人數">＋</button>
+            </div>
+          </div>
+          <p id="vegWarning" class="hidden mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+            提醒：素食人數已超過總報名人數，請確認是否填寫正確。
+          </p>
+        </section>
+
+        <!-- 卡片 4：床位與配房規則自動檢核 -->
+        <section class="bg-white rounded-2xl shadow-soft border border-slate-200/80 p-4">
+          <h2 class="text-sm font-bold text-navy flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-lg bg-tealbrand-soft text-tealbrand inline-flex items-center justify-center text-xs font-extrabold">4</span>
+            床位與配房規則檢核
+          </h2>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/70 py-2 px-1">
+              <div class="text-[11px] text-slate-500 font-medium">報名/車位</div>
+              <div class="text-base font-extrabold text-navy tabular-nums"><span id="statTotalPax">3</span> <span class="text-xs font-medium">人</span></div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/70 py-2 px-1">
+              <div class="text-[11px] text-slate-500 font-medium">須佔床數</div>
+              <div class="text-base font-extrabold text-navy tabular-nums"><span id="statNeedBeds">3</span> <span class="text-xs font-medium">人</span></div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/70 py-2 px-1">
+              <div class="text-[11px] text-slate-500 font-medium">不佔床數</div>
+              <div class="text-base font-extrabold text-tealbrand tabular-nums"><span id="statNonBed">0</span> <span class="text-xs font-medium">人</span></div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/70 py-2 px-1">
+              <div class="text-[11px] text-slate-500 font-medium">已選床位</div>
+              <div class="text-base font-extrabold text-sand tabular-nums"><span id="statSelectedBeds">3</span> <span class="text-xs font-medium">床</span></div>
+            </div>
+          </div>
+
+          <div id="bedCheckBanner" class="rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold leading-relaxed">
+            <!-- JS 動態更新綠/黃/紅檢核結果 -->
+          </div>
+
+          <div id="fivePlusBanner" class="mt-2 rounded-xl bg-tealbrand-soft border border-sky-200/80 px-3 py-2 text-xs text-navy leading-relaxed">
+            <!-- JS 動態更新 5 人以上規則提示 -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- 右欄：結果卡、明細與 LINE 文案產生器（桌面版黏貼固定） -->
+      <div class="lg:col-span-6 space-y-4 lg:sticky lg:top-4">
+
+        <!-- 英雄總金額卡 -->
+        <section class="bg-gradient-to-br from-navy-dark via-navy to-tealbrand rounded-2xl shadow-card text-white p-5 relative overflow-hidden">
+          <!-- 裝飾背景圓圈 -->
+          <div class="absolute -right-8 -top-10 w-36 h-36 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-12 w-32 h-32 rounded-full bg-sand/15 pointer-events-none"></div>
+
+          <div class="relative">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-sky-100/90">應繳總金額（無補助・全額自費）</span>
+              <span id="heroModePill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white">整間訂房</span>
+            </div>
+
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span class="text-lg font-semibold text-sky-200">NT$</span>
+              <span id="heroTotal" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums">13,610</span>
+            </div>
+
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-sky-100 tabular-nums">
+              <span>共 <strong id="heroPax" class="text-white">3</strong> 人（含車位）</span>
+              <span class="opacity-40">|</span>
+              <span>均價 <strong id="heroAvg" class="text-amber-300">NT$ 4,537</strong> /人</span>
+            </div>
+
+            <!-- 費用比例條（團費 vs 房費） -->
+            <div class="mt-4">
+              <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden flex">
+                <div id="barTour" class="h-full bg-sky-300 transition-all duration-300" style="width: 58%;"></div>
+                <div id="barRoom" class="h-full bg-sand-light transition-all duration-300" style="width: 42%;"></div>
+              </div>
+              <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
+                  <div class="flex items-center gap-1.5 text-sky-100/90">
+                    <span class="w-2 h-2 rounded-full bg-sky-300"></span>團費小計
+                  </div>
+                  <div id="heroTourSub" class="text-base font-bold text-white mt-0.5 tabular-nums">7,910 元</div>
+                </div>
+                <div class="rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
+                  <div class="flex items-center gap-1.5 text-sky-100/90">
+                    <span class="w-2 h-2 rounded-full bg-sand-light"></span>房費小計
+                  </div>
+                  <div id="heroRoomSub" class="text-base font-bold text-white mt-0.5 tabular-nums">5,700 元</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 可收合費用逐項明細 -->
+            <details class="mt-3 pt-2.5 border-t border-white/15 group">
+              <summary class="flex items-center justify-between cursor-pointer text-xs font-semibold text-sky-100 hover:text-white py-1 list-none">
+                <span>檢視費用計算明細</span>
+                <svg class="w-4 h-4 chevron-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </summary>
+              <div id="breakdownList" class="mt-2 space-y-1.5 text-xs text-sky-50/95 bg-black/15 rounded-xl p-3">
+                <!-- 由 JS 動態生成明細列 -->
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- LINE 貼文產生器卡片 -->
+        <section id="lineCard" class="bg-white rounded-2xl shadow-soft border border-slate-200/80 p-4 scroll-mt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-navy flex items-center gap-2">
+              <!-- LINE 泡泡對話 SVG 圖示 -->
+              <span class="w-7 h-7 rounded-lg bg-linegreen text-white inline-flex items-center justify-center shadow-sm">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 3C6.477 3 2 6.69 2 11.24c0 4.078 3.553 7.49 8.352 8.13.325.07.768.215.88.493.1.253.066.65.032.905l-.142.852c-.043.253-.2.99.867.54 1.068-.45 5.762-3.393 7.86-5.808C21.31 14.77 22 13.09 22 11.24 22 6.69 17.523 3 12 3z"/>
+                </svg>
+              </span>
+              LINE 確認文案產生器
+            </h2>
+
+            <!-- 格式切換 -->
+            <div class="flex items-center p-0.5 rounded-lg bg-slate-100 text-xs">
+              <button type="button" id="tplStandard" class="tap-btn px-2.5 py-1 rounded-md font-semibold bg-white text-navy shadow-sm">精簡版</button>
+              <button type="button" id="tplDetailed" class="tap-btn px-2.5 py-1 rounded-md font-medium text-slate-600">含明細</button>
+            </div>
+          </div>
+
+          <!-- 附加匯款／截止日資訊勾選 -->
+          <div class="flex items-center justify-between gap-2 mb-2.5 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-700 font-medium">
+              <input type="checkbox" id="chkIncludePayment" class="w-4 h-4 rounded border-slate-300 text-tealbrand focus:ring-tealbrand">
+              <span>附加繳費／截止日提醒</span>
+            </label>
+            <button type="button" id="btnRestoreLineText" class="hidden tap-btn text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg font-semibold">
+              已手動修改｜恢復自動
+            </button>
+          </div>
+
+          <!-- 可直接編輯的 LINE 貼文預覽區 -->
+          <textarea id="lineMessageArea" rows="10"
+            class="w-full rounded-xl bg-slate-50 border border-slate-300/90 px-3.5 py-3 text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-linegreen/40 focus:border-linegreen resize-y"
+            aria-label="LINE 確認文案預覽"></textarea>
+
+          <!-- 操作按鈕列（Android & iPhone 全相容） -->
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="btnCopyLine"
+              class="tap-btn w-full h-12 rounded-xl bg-linegreen hover:bg-linegreen-dark text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2">
+              <svg id="copyIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+              </svg>
+              <span id="copyBtnLabel">一鍵複製 LINE 文案</span>
+            </button>
+
+            <a id="btnOpenLineShare" href="https://line.me/R/share?text=" target="_blank" rel="noopener noreferrer"
+              class="tap-btn w-full h-12 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+              </svg>
+              <span>直接開啟 LINE 傳送</span>
+            </a>
+          </div>
+
+          <!-- 原生系統分享（僅於支援 Web Share API 之手機瀏覽器顯示） -->
+          <button type="button" id="btnNativeShare"
+            class="hidden tap-btn mt-2 w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+            </svg>
+            透過手機系統分享選單傳送
+          </button>
+
+          <p class="mt-2.5 text-[11px] text-slate-500 leading-relaxed">
+            小提醒：在 LINE 內建瀏覽器中，「一鍵複製」後切換回聊天室貼上最穩定；使用 Safari / Chrome 時也可直接點「開啟 LINE 傳送」。
+          </p>
+        </section>
+
+        <!-- 折疊資訊區：行程與已確認原則速查 -->
+        <section class="bg-white rounded-2xl shadow-soft border border-slate-200/80 overflow-hidden">
+          <details>
+            <summary class="px-4 py-3.5 flex items-center justify-between cursor-pointer hover:bg-slate-50 list-none">
+              <span class="text-sm font-bold text-navy flex items-center gap-2">
+                <svg class="w-4 h-4 text-tealbrand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                行程、年齡基準與注意事項速查
+              </span>
+              <svg class="w-4 h-4 text-slate-400 chevron-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </summary>
+            <div class="px-4 pb-4 pt-1 space-y-3 border-t border-slate-100 text-xs text-slate-700 leading-relaxed">
+              <div>
+                <div class="font-bold text-navy mb-1">Day 1｜3/6（六）</div>
+                <p>07:00-07:30 瑞城國小出發 → 十分老街放天燈（4人1顆）→ 午餐合菜 → 深澳鐵道自行車（單趟）→ 15:45 薆悅酒店野柳渡假館 Check-in → 基隆廟口夜市（晚餐自理）</p>
+              </div>
+              <div>
+                <div class="font-bold text-navy mb-1">Day 2｜3/7（日）</div>
+                <p>飯店早餐 → 野柳地質公園 → 九份老街（午餐自理）→ 黃金瀑布 → 手信霧隱城 → 苗栗特饌晚餐合菜 → 18:00 回程瑞城國小</p>
+              </div>
+              <div class="rounded-xl bg-tealbrand-soft p-3 space-y-1">
+                <div class="font-bold text-navy">已確認計價原則：</div>
+                <ul class="list-disc pl-4 space-y-0.5">
+                  <li>無補助，採全額自費；依估價單整數報價（個位數尾差暫忽略）。</li>
+                  <li>年齡以出團日 <strong>116/3/6</strong> 計：0–未滿3歲、3–未滿5歲、5–未滿12歲、12足歲以上。</li>
+                  <li>5–未滿12歲佔床比成人少 40 元（野柳學生票），目前無不佔床選項。</li>
+                  <li>所有年齡（含不佔床幼兒）皆配置遊覽車座位（每車35人計）。</li>
+                  <li>5人（含）以上皆佔床請報「雙人房＋三人房」；含不佔床則報「四人房」（餘費用另核）。</li>
+                </ul>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-1 text-amber-900">
+                <div class="font-bold">待向業務林語宸（0976159885）確認事項：</div>
+                <p>各房型間數上限與實際床型、第一天早餐有無附餐、素食加價金額、不佔床幼兒飯店早餐與深澳自行車限制、天燈單放差額與開票稅額。</p>
+              </div>
+            </div>
+          </details>
+        </section>
+
+      </div>
+    </div>
+
+    <footer class="mt-6 text-center text-[11px] text-slate-400 px-2 pb-2">
+      瑞城國小 115學年度家委會自強活動｜估價單日期 115/12/23｜資料僅儲存於您的手機瀏覽器本機
+    </footer>
+  </main>
+
+  <!-- 手機版底部固定浮動摘要列（桌機版自動隱藏） -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-6px_24px_rgba(27,54,93,0.1)] safe-bottom-bar px-3 pt-2.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <div class="text-[11px] text-slate-500 font-medium truncate">
+          共 <span id="barPax" class="font-bold text-navy">3</span> 人｜均價 <span id="barAvg" class="tabular-nums">4,537</span>
+        </div>
+        <div class="flex items-baseline gap-1 leading-tight">
+          <span class="text-xs font-semibold text-navy">NT$</span>
+          <span id="barTotal" class="text-xl font-extrabold text-navy tabular-nums">13,610</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnJumpLine"
+          class="tap-btn h-11 px-3 rounded-xl bg-slate-100 text-navy font-semibold text-xs border border-slate-200">
+          檢視文案
+        </button>
+        <button type="button" id="btnCopyLineSticky"
+          class="tap-btn h-11 px-4 rounded-xl bg-linegreen text-white font-bold text-sm shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2"></path>
+          </svg>
+          複製 LINE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知氣泡（取代 alert） -->
+  <div id="toast" class="hidden fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/92 text-white text-xs sm:text-sm font-semibold shadow-lg whitespace-nowrap pointer-events-none">
+    已複製到剪貼簿
+  </div>
+
+  <!-- Modal 1：出生日期快查年齡層 -->
+  <div id="modalAge" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modalAgeTitle">
+    <div class="modal-pop w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden safe-bottom-bar">
+      <div class="px-5 py-4 bg-navy text-white flex items-center justify-between">
+        <h3 id="modalAgeTitle" class="font-bold text-base">出生日期快查年齡層（以 116/3/6 計）</h3>
+        <button type="button" data-close-modal="modalAge" class="tap-btn w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center" aria-label="關閉">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="inputDobDate" class="block text-xs font-bold text-slate-700 mb-1.5">方式一：選擇西元出生日期</label>
+          <input type="date" id="inputDobDate" min="1920-01-01" max="2027-03-06"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-tealbrand/40">
+        </div>
+        <div>
+          <label for="inputDobRoc" class="block text-xs font-bold text-slate-700 mb-1.5">方式二：輸入民國年月日（如 108/05/12 或 1080512）</label>
+          <div class="flex gap-2">
+            <input type="text" id="inputDobRoc" placeholder="例：108/05/12" inputmode="numeric"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-tealbrand/40">
+            <button type="button" id="btnParseRoc" class="tap-btn px-4 rounded-xl bg-tealbrand text-white font-semibold text-sm">查詢</button>
+          </div>
+        </div>
+
+        <div id="ageResultBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-sm text-slate-600">
+          請選擇或輸入生日，系統將自動判別適用費率並可一鍵加入試算人數。
+        </div>
+
+        <button type="button" id="btnAddDetectedPax" class="hidden tap-btn w-full h-11 rounded-xl bg-navy text-white font-bold text-sm">
+          ＋ 將此人加入試算人數
+        </button>
+
+        <div class="text-[11px] text-slate-500 border-t border-slate-100 pt-3 grid grid-cols-2 gap-1.5 leading-snug">
+          <div>• <strong>12足歲+</strong>：104/3/6（含）前</div>
+          <div>• <strong>5–未滿12歲</strong>：104/3/7～111/3/6</div>
+          <div>• <strong>3–未滿5歲</strong>：111/3/7～113/3/6</div>
+          <div>• <strong>0–未滿3歲</strong>：113/3/7（含）後</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2：單價與繳費資訊設定 -->
+  <div id="modalSettings" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modalSettingsTitle">
+    <div class="modal-pop w-full sm:max-w-lg max-h-[88vh] flex flex-col bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-navy text-white flex items-center justify-between shrink-0">
+        <h3 id="modalSettingsTitle" class="font-bold text-base">單價參數與匯款資訊設定</h3>
+        <button type="button" data-close-modal="modalSettings" class="tap-btn w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center" aria-label="關閉">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 safe-bottom-bar">
+        <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          同 Excel「參數與費用明細」黃底格功能。修改後將自動儲存於本機瀏覽器，所有計算與 LINE 文案同步更新。
+        </p>
+
+        <div>
+          <h4 class="text-xs font-bold text-navy mb-2">每人團費單價（不含房費，元/人）</h4>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="block text-xs text-slate-600">
+              12足歲以上（成人）
+              <input type="number" id="cfgP12" min="0" inputmode="numeric" class="mt-1 w-full px-3 py-2 rounded-xl bg-sand-soft border border-amber-300 font-bold text-navy tabular-nums">
+            </label>
+            <label class="block text-xs text-slate-600">
+              5–未滿12歲（佔床）
+              <input type="number" id="cfgP5" min="0" inputmode="numeric" class="mt-1 w-full px-3 py-2 rounded-xl bg-sand-soft border border-amber-300 font-bold text-navy tabular-nums">
+            </label>
+            <label class="block text-xs text-slate-600">
+              3–未滿5歲（佔餐不佔床）
+              <input type="number" id="cfgP3" min="0" inputmode="numeric" class="mt-1 w-full px-3 py-2 rounded-xl bg-sand-soft border border-amber-300 font-bold text-navy tabular-nums">
+            </label>
+            <label class="block text-xs text-slate-600">
+              0–未滿3歲（不佔床餐）
+              <input type="number" id="cfgP0" min="0" inputmode="numeric" class="mt-1 w-full px-3 py-2 rounded-xl bg-sand-soft border border-amber-300 font-bold text-navy tabular-nums">
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-navy mb-2">房型整間價格（元/間）</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block text-xs text-slate-600">
+              雙人房
+              <input type="number" id="cfgR2" min="0" inputmode="numeric" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-sand-soft border border-amber-300 font-bold text-navy tabular-nums">
+            </label>
+            <label class="block text-xs text-slate-600">
+              三人房
+              <input type="number" id="cfgR3" min="0" inputmode="numeric" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-sand-soft border border-amber-300 font-bold text-navy tabular-nums">
+            </label>
+            <label class="block text-xs text-slate-600">
+              四人房
+              <input type="number" id="cfgR4" min="0" inputmode="numeric" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-sand-soft border border-amber-300 font-bold text-navy tabular-nums">
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-navy mb-1.5">附加繳費／匯款說明（勾選後帶入 LINE 文案）</h4>
+          <textarea id="cfgPaymentNote" rows="3" placeholder="例：請於 116/1/31 前匯款至 OO銀行 帳號 xxx，完成後回覆末五碼。"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-tealbrand/30"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="btnResetDefaults" class="tap-btn px-4 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200">
+            恢復估價單預設
+          </button>
+          <button type="button" id="btnSaveSettings" class="tap-btn flex-1 h-11 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm">
+            儲存並套用
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3：歸零確認視窗（不使用原生 confirm） -->
+  <div id="modalResetConfirm" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4" role="dialog" aria-modal="true" aria-labelledby="modalResetTitle">
+    <div class="modal-pop w-full max-w-xs bg-white rounded-2xl shadow-2xl p-5 text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+      </div>
+      <h3 id="modalResetTitle" class="font-bold text-base text-navy">確定要歸零重填嗎？</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">將清空姓名、所有年齡人數、房型間數與素食人數（不會影響單價設定）。</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-close-modal="modalResetConfirm" class="tap-btn h-10 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">取消</button>
+        <button type="button" id="btnConfirmReset" class="tap-btn h-10 rounded-xl bg-navy text-white font-bold text-sm">確定歸零</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. 基準常數與預設參數（來源：新版估價單 115/12/23 與確認原則）
+      // ============================================================
+      const STORAGE_KEY = 'ruicheng_115_trip_calc_v1';
+
+      const DEFAULT_PRICES = {
+        p12: 2650, // 12足歲以上（不含房費）
+        p5: 2610,  // 5歲～未滿12歲（佔床；野柳學生票省40元）
+        p3: 2410,  // 3歲～未滿5歲（佔餐不佔床・含車位）
+        p0: 1260,  // 0歲～未滿3歲（不佔床不佔餐・含車位）
+        r2: 4800,  // 雙人房（品悅客房・兩小床）
+        r3: 5700,  // 三人房（品悅三人房）
+        r4: 7000   // 四人房（樂活家庭房）
+      };
+
+      const AGE_TIERS = [
+        { key: 'a12', priceKey: 'p12', title: '12足歲以上（成人）',       sub: '104/3/6（含）前｜佔床佔餐',         needsBed: true  },
+        { key: 'a5',  priceKey: 'p5',  title: '5歲～未滿12歲（佔床）',    sub: '104/3/7～111/3/6｜野柳學生票少40元', needsBed: true  },
+        { key: 'a3',  priceKey: 'p3',  title: '3歲～未滿5歲（不佔床）',   sub: '111/3/7～113/3/6｜佔餐・含車位',     needsBed: false },
+        { key: 'a0',  priceKey: 'p0',  title: '0歲～未滿3歲（不佔床）',   sub: '113/3/7（含）後｜不佔餐・含車位',   needsBed: false }
+      ];
+
+      const ROOM_TYPES = [
+        { key: 'r2', priceKey: 'r2', beds: 2, title: '雙人房', desc: '品悅客房（兩小床）' },
+        { key: 'r3', priceKey: 'r3', beds: 3, title: '三人房', desc: '品悅三人房' },
+        { key: 'r4', priceKey: 'r4', beds: 4, title: '四人房', desc: '樂活家庭房' }
+      ];
+
+      // 常見家庭組合快速範本
+      const PRESETS = {
+        '2a':     { mode: 'room',  a12: 2, a5: 0, a3: 0, a0: 0, r2: 1, r3: 0, r4: 0, veg: 0 },
+        '1a1k5':  { mode: 'room',  a12: 1, a5: 1, a3: 0, a0: 0, r2: 1, r3: 0, r4: 0, veg: 0 },
+        '2a1k0':  { mode: 'room',  a12: 2, a5: 0, a3: 0, a0: 1, r2: 1, r3: 0, r4: 0, veg: 0 },
+        '2a1k3':  { mode: 'room',  a12: 2, a5: 0, a3: 1, a0: 0, r2: 1, r3: 0, r4: 0, veg: 0 },
+        '2a1k5':  { mode: 'room',  a12: 2, a5: 1, a3: 0, a0: 0, r2: 0, r3: 1, r4: 0, veg: 0 },
+        '3a':     { mode: 'room',  a12: 3, a5: 0, a3: 0, a0: 0, r2: 0, r3: 1, r4: 0, veg: 0 },
+        '2a2k5':  { mode: 'room',  a12: 2, a5: 2, a3: 0, a0: 0, r2: 0, r3: 0, r4: 1, veg: 0 },
+        '4a':     { mode: 'room',  a12: 4, a5: 0, a3: 0, a0: 0, r2: 0, r3: 0, r4: 1, veg: 0 },
+        '4a1k0':  { mode: 'room',  a12: 4, a5: 0, a3: 0, a0: 1, r2: 0, r3: 0, r4: 1, veg: 0 },
+        '5a':     { mode: 'room',  a12: 5, a5: 0, a3: 0, a0: 0, r2: 1, r3: 1, r4: 0, veg: 0 },
+        'share1': { mode: 'share', a12: 1, a5: 0, a3: 0, a0: 0, r2: 1, r3: 0, r4: 0, veg: 0 }
+      };
+
+      // ============================================================
+      // 2. 應用程式狀態（與 Excel 範例一致作為預設展示值）
+      // ============================================================
+      let state = {
+        name: '',
+        mode: 'room',          // 'room' 整間訂房 | 'share' 併房按床位均分
+        tpl: 'standard',       // 'standard' 精簡版 | 'detailed' 明細版
+        includePayment: false,
+        manualEdited: false,
+        a12: 2, a5: 1, a3: 0, a0: 0,
+        r2: 0,  r3: 1, r4: 0,
+        veg: 0,
+        prices: { ...DEFAULT_PRICES },
+        paymentNote: ''
+      };
+
+      let detectedAgeKey = null;
+      let toastTimer = null;
+
+      // ============================================================
+      // 3. 工具函式（格式化、本機儲存、安全剪貼簿複製）
+      // ============================================================
+      function fmt(num) {
+        return Number(num || 0).toLocaleString('zh-TW');
+      }
+
+      function safeInt(val) {
+        const n = parseInt(val, 10);
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.prices) {
+            Object.keys(DEFAULT_PRICES).forEach(k => {
+              if (Number.isFinite(Number(saved.prices[k])) && Number(saved.prices[k]) >= 0) {
+                state.prices[k] = Number(saved.prices[k]);
+              }
+            });
+          }
+          if (typeof saved.paymentNote === 'string') {
+            state.paymentNote = saved.paymentNote;
+          }
+        } catch (err) {
+          // 忽略無痕視窗或 iFrame localStorage 存取限制
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            prices: state.prices,
+            paymentNote: state.paymentNote
+          }));
+        } catch (err) {
+          // 忽略儲存錯誤
+        }
+      }
+
+      function isPriceModified() {
+        return Object.keys(DEFAULT_PRICES).some(k => state.prices[k] !== DEFAULT_PRICES[k]);
+      }
+
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.remove('hidden', 'toast-show');
+        void el.offsetWidth; // 觸發重繪以重新播放動畫
+        el.classList.add('toast-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2400);
+      }
+
+      // 同時相容 Android Chrome、iOS Safari 與 iFrame 環境的複製函式
+      function copyTextToClipboard(text) {
+        let success = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
+          ta.style.fontSize = '16px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+
+          // iOS Safari 必備選取流程
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+
+          success = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (err) {
+          success = false;
+        }
+
+        if (success) {
+          return true;
+        }
+
+        // 備援方案：選取可見的 textarea 方便長按複製
+        try {
+          const area = document.getElementById('lineMessageArea');
+          area.focus();
+          area.select();
+          area.setSelectionRange(0, area.value.length);
+          success = document.execCommand('copy');
+          if (success) return true;
+        } catch (err) {
+          // 若仍失敗，已選取文字提示手動複製
+        }
+        return false;
+      }
+
+      // ============================================================
+      // 4. 動態渲染輸入列（人數列與房型列）
+      // ============================================================
+      function renderPaxRows() {
+        const container = document.getElementById('paxRowsContainer');
+        container.innerHTML = AGE_TIERS.map(t => `
+          <div class="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="text-sm font-bold text-slate-800 leading-snug">${t.title}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5 leading-snug">${t.sub}</div>
+              <div class="text-xs font-bold text-tealbrand mt-0.5 tabular-nums">NT$ ${fmt(state.prices[t.priceKey])} /人</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-field="${t.key}" data-delta="-1"
+                class="stepper-btn tap-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xl flex items-center justify-center border border-slate-200"
+                aria-label="減少${t.title}">−</button>
+              <input type="number" id="input_${t.key}" data-direct="${t.key}" min="0" inputmode="numeric" value="${state[t.key]}"
+                class="w-12 h-11 text-center font-bold text-navy bg-sand-soft/70 border border-amber-300/80 rounded-xl tabular-nums focus:outline-none focus:ring-2 focus:ring-tealbrand/30"
+                aria-label="${t.title}人數">
+              <button type="button" data-field="${t.key}" data-delta="1"
+                class="stepper-btn tap-btn w-11 h-11 rounded-xl bg-tealbrand hover:bg-navy text-white font-bold text-xl flex items-center justify-center shadow-sm"
+                aria-label="增加${t.title}">＋</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderRoomRows() {
+        const container = document.getElementById('roomRowsContainer');
+        const isShare = state.mode === 'share';
+        container.innerHTML = ROOM_TYPES.map(rt => {
+          const wholePrice = state.prices[rt.priceKey];
+          const unitPrice = isShare ? Math.round(wholePrice / rt.beds) : wholePrice;
+          const unitLabel = isShare ? '床位' : '間';
+          const priceNote = isShare
+            ? `均分 NT$ ${fmt(unitPrice)} /床（整間 ${fmt(wholePrice)}）`
+            : `整間 NT$ ${fmt(wholePrice)} /間（均分 ${fmt(Math.round(wholePrice / rt.beds))}/人）`;
+
+          return `
+            <div class="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-slate-800">${rt.title}</span>
+                  <span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${rt.beds}床/間</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${rt.desc}</div>
+                <div class="text-xs font-bold text-sand mt-0.5 tabular-nums">${priceNote}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-field="${rt.key}" data-delta="-1"
+                  class="stepper-btn tap-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xl flex items-center justify-center border border-slate-200"
+                  aria-label="減少${rt.title}${unitLabel}數">−</button>
+                <input type="number" id="input_${rt.key}" data-direct="${rt.key}" min="0" inputmode="numeric" value="${state[rt.key]}"
+                  class="w-12 h-11 text-center font-bold text-navy bg-sand-soft/70 border border-amber-300/80 rounded-xl tabular-nums focus:outline-none focus:ring-2 focus:ring-tealbrand/30"
+                  aria-label="${rt.title}${unitLabel}數">
+                <button type="button" data-field="${rt.key}" data-delta="1"
+                  class="stepper-btn tap-btn w-11 h-11 rounded-xl bg-sand hover:bg-amber-600 text-white font-bold text-xl flex items-center justify-center shadow-sm"
+                  aria-label="增加${rt.title}${unitLabel}數">＋</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ============================================================
+      // 5. 核心費用計算與智慧配房演算法
+      // ============================================================
+      function computeTotals() {
+        const p = state.prices;
+        const totalPax = state.a12 + state.a5 + state.a3 + state.a0;
+        const needBeds = state.a12 + state.a5;
+        const nonBed = state.a3 + state.a0;
+
+        const tourItems = [
+          { label: '12足歲以上', count: state.a12, unit: p.p12, sub: state.a12 * p.p12 },
+          { label: '5–未滿12歲（學生票少40）', count: state.a5, unit: p.p5, sub: state.a5 * p.p5 },
+          { label: '3–未滿5歲（佔餐不佔床）', count: state.a3, unit: p.p3, sub: state.a3 * p.p3 },
+          { label: '0–未滿3歲（不佔床餐）', count: state.a0, unit: p.p0, sub: state.a0 * p.p0 }
+        ];
+        const tourSub = tourItems.reduce((acc, it) => acc + it.sub, 0);
+
+        const isShare = state.mode === 'share';
+        const roomItems = [
+          { label: '雙人房', count: state.r2, bedsPer: 2, unit: isShare ? (p.r2 / 2) : p.r2, sub: state.r2 * (isShare ? (p.r2 / 2) : p.r2) },
+          { label: '三人房', count: state.r3, bedsPer: 3, unit: isShare ? (p.r3 / 3) : p.r3, sub: state.r3 * (isShare ? (p.r3 / 3) : p.r3) },
+          { label: '四人房', count: state.r4, bedsPer: 4, unit: isShare ? (p.r4 / 4) : p.r4, sub: state.r4 * (isShare ? (p.r4 / 4) : p.r4) }
+        ];
+        const roomSub = Math.round(roomItems.reduce((acc, it) => acc + it.sub, 0));
+        const selectedBeds = isShare
+          ? (state.r2 + state.r3 + state.r4)
+          : (state.r2 * 2 + state.r3 * 3 + state.r4 * 4);
+
+        const grandTotal = tourSub + roomSub;
+        const avgPerPerson = totalPax > 0 ? Math.round(grandTotal / totalPax) : 0;
+
+        return { totalPax, needBeds, nonBed, selectedBeds, tourItems, tourSub, roomItems, roomSub, grandTotal, avgPerPerson };
+      }
+
+      // 智慧配房：依須佔床人數與 5 人以上規則自動建議最省且合規房型
+      function autoAssignRooms() {
+        const totalPax = state.a12 + state.a5 + state.a3 + state.a0;
+        const needBeds = state.a12 + state.a5;
+
+        if (totalPax === 0) {
+          state.r2 = 0; state.r3 = 0; state.r4 = 0;
+          updateAll();
+          showToast('請先輸入參加人數');
+          return;
+        }
+
+        if (state.mode === 'share') {
+          state.r2 = needBeds > 0 ? needBeds : 0;
+          state.r3 = 0;
+          state.r4 = 0;
+          updateAll();
+          showToast('已依佔床人數填入雙人房床位');
+          return;
+        }
+
+        // 依確認原則：5人（含）以上且含不佔床 -> 報四人房（其餘費用另核）
+        if (totalPax >= 5 && needBeds <= 4) {
+          state.r2 = 0; state.r3 = 0; state.r4 = 1;
+          updateAll();
+          showToast('已依 5 人以上含不佔床原則配「四人房 1 間」');
+          return;
+        }
+
+        const targetBeds = Math.max(needBeds, 1);
+        // 動態規劃找出覆蓋 >= targetBeds 且總房費最低的組合
+        const maxSearch = targetBeds + 3;
+        const dp = Array(maxSearch + 1).fill(null);
+        dp[0] = { cost: 0, r2: 0, r3: 0, r4: 0 };
+
+        for (let b = 0; b <= maxSearch; b++) {
+          if (!dp[b]) continue;
+          const options = [
+            { add: 2, cost: state.prices.r2, k: 'r2' },
+            { add: 3, cost: state.prices.r3, k: 'r3' },
+            { add: 4, cost: state.prices.r4, k: 'r4' }
+          ];
+          for (const opt of options) {
+            const nb = b + opt.add;
+            if (nb <= maxSearch) {
+              const cand = {
+                cost: dp[b].cost + opt.cost,
+                r2: dp[b].r2 + (opt.k === 'r2' ? 1 : 0),
+                r3: dp[b].r3 + (opt.k === 'r3' ? 1 : 0),
+                r4: dp[b].r4 + (opt.k === 'r4' ? 1 : 0)
+              };
+              if (!dp[nb] || cand.cost < dp[nb].cost) {
+                dp[nb] = cand;
+              }
+            }
+          }
+        }
+
+        let best = null;
+        for (let b = targetBeds; b <= maxSearch; b++) {
+          if (dp[b] && (!best || dp[b].cost < best.cost)) {
+            best = dp[b];
+          }
+        }
+
+        if (best) {
+          state.r2 = best.r2;
+          state.r3 = best.r3;
+          state.r4 = best.r4;
+          updateAll();
+          const summary = [
+            best.r2 ? `雙人房${best.r2}間` : '',
+            best.r3 ? `三人房${best.r3}間` : '',
+            best.r4 ? `四人房${best.r4}間` : ''
+          ].filter(Boolean).join('＋');
+          showToast(`已智慧配房：${summary}`);
+        }
+      }
+
+      // ============================================================
+      // 6. LINE 確認文案產生器（對應 Excel A26 公式，另支援明細版）
+      // ============================================================
+      function buildLineMessage(calc) {
+        const namePart = state.name.trim() ? state.name.trim() : '您';
+        const isShare = state.mode === 'share';
+
+        // 年齡人數明細串接
+        const paxParts = [];
+        if (state.a12 > 0) paxParts.push(`12足歲+ ${state.a12} 人`);
+        if (state.a5 > 0)  paxParts.push(`5–未滿12歲 ${state.a5} 人`);
+        if (state.a3 > 0)  paxParts.push(`3–未滿5歲 ${state.a3} 人`);
+        if (state.a0 > 0)  paxParts.push(`0–未滿3歲 ${state.a0} 人`);
+
+        const paxLine = `👥 報名人數：共 ${calc.totalPax} 人（含遊覽車座位）` +
+          (paxParts.length ? `｜${paxParts.join('｜')}` : '');
+
+        // 房型串接
+        const unitSuffix = isShare ? '床位' : '間';
+        const roomParts = [];
+        if (state.r2 > 0) roomParts.push(`雙人房${state.r2}${unitSuffix}`);
+        if (state.r3 > 0) roomParts.push(`三人房${state.r3}${unitSuffix}`);
+        if (state.r4 > 0) roomParts.push(`四人房${state.r4}${unitSuffix}`);
+        const roomLine = `🏨 ${isShare ? '預選併房' : '預選房型'}：` +
+          (roomParts.length ? roomParts.join(' ') : '尚未選擇');
+
+        const lines = [
+          `您好！感謝 ${namePart} 報名瑞城國小 115 學年度自強活動（野柳九份二日遊｜116/3/6–3/7），為您試算費用如下（無補助・全額自費）：`,
+          `━━━━━━━━━━`,
+          paxLine,
+          roomLine
+        ];
+
+        if (state.veg > 0) {
+          lines.push(`🥬 素食需求：${state.veg} 人（素食須另行付費，確定金額後通知）`);
+        }
+
+        if (state.tpl === 'detailed') {
+          lines.push(`──────────`);
+          lines.push(`📋 費用計算明細：`);
+          calc.tourItems.filter(it => it.count > 0).forEach(it => {
+            lines.push(`  ・${it.label}：${fmt(it.unit)}×${it.count}＝${fmt(it.sub)} 元`);
+          });
+          calc.roomItems.filter(it => it.count > 0).forEach(it => {
+            const unitTxt = isShare ? `${fmt(Math.round(it.unit))} 元/床` : `${fmt(it.unit)} 元/間`;
+            lines.push(`  ・${it.label}${isShare ? '（併房）' : ''}：${unitTxt}×${it.count}＝${fmt(Math.round(it.sub))} 元`);
+          });
+          lines.push(`──────────`);
+        }
+
+        lines.push(`💰 團費小計：${fmt(calc.tourSub)} 元＋房費小計：${fmt(calc.roomSub)} 元`);
+        lines.push(`👉 應繳總金額：${fmt(calc.grandTotal)} 元`);
+        if (isShare && calc.totalPax > 0) {
+          lines.push(`（註：本筆為併房床位均分試算，需與其他家庭確認併房）`);
+        }
+        if (calc.totalPax >= 5 && calc.needBeds <= 4 && !isShare) {
+          lines.push(`（註：5人以上含不佔床先報四人房，其餘費用另行計算報價）`);
+        }
+
+        if (state.includePayment && state.paymentNote.trim()) {
+          lines.push(`──────────`);
+          lines.push(`💳 ${state.paymentNote.trim()}`);
+        }
+
+        lines.push(`━━━━━━━━━━`);
+        lines.push(`請協助回覆全體參加人員保險建檔資料（姓名／出生年月日／身分證字號／聯絡電話），謝謝！`);
+
+        return lines.join('\n');
+      }
+
+      // ============================================================
+      // 7. 畫面整體同步更新
+      // ============================================================
+      function updateAll() {
+        const calc = computeTotals();
+
+        // 同步各輸入框數值（避免打字遊標跳動，僅在數值不同時覆寫）
+        ['a12', 'a5', 'a3', 'a0', 'r2', 'r3', 'r4'].forEach(k => {
+          const inp = document.getElementById(`input_${k}`);
+          if (inp && document.activeElement !== inp) inp.value = state[k];
+        });
+        const vegInp = document.getElementById('inputVeg');
+        if (vegInp && document.activeElement !== vegInp) vegInp.value = state.veg;
+
+        // 清除姓名按鈕顯示控制
+        const btnClearName = document.getElementById('btnClearName');
+        if (state.name.length > 0) {
+          btnClearName.classList.remove('hidden');
+          btnClearName.classList.add('flex');
+        } else {
+          btnClearName.classList.add('hidden');
+          btnClearName.classList.remove('flex');
+        }
+
+        // 自訂單價提示
+        document.getElementById('priceModifiedHint').classList.toggle('hidden', !isPriceModified());
+
+        // 素食超過總人數提示
+        document.getElementById('vegWarning').classList.toggle('hidden', !(state.veg > calc.totalPax));
+
+        // 人數與床位統計卡片
+        document.getElementById('badgeTotalPax').textContent = calc.totalPax;
+        document.getElementById('statTotalPax').textContent = calc.totalPax;
+        document.getElementById('statNeedBeds').textContent = calc.needBeds;
+        document.getElementById('statNonBed').textContent = calc.nonBed;
+        document.getElementById('statSelectedBeds').textContent = calc.selectedBeds;
+
+        // 床位檢核提示橫幅（完全比照 Excel 紅/黃/綠邏輯）
+        const bedBanner = document.getElementById('bedCheckBanner');
+        if (calc.totalPax === 0) {
+          bedBanner.className = 'rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold leading-relaxed bg-slate-50 border-slate-200 text-slate-600';
+          bedBanner.textContent = '尚未輸入參加人數，請先點擊上方「＋」或選擇快選範本。';
+        } else if (calc.selectedBeds < calc.needBeds) {
+          bedBanner.className = 'rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold leading-relaxed bg-red-50 border-red-200 text-red-700';
+          bedBanner.textContent = `⚠ 床位不足！須佔床 ${calc.needBeds} 人，目前僅選 ${calc.selectedBeds} 床，請增加${state.mode === 'share' ? '併房床位' : '房數'}或點「智慧配房」。`;
+        } else if (calc.selectedBeds > calc.needBeds) {
+          const diff = calc.selectedBeds - calc.needBeds;
+          bedBanner.className = 'rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold leading-relaxed bg-amber-50 border-amber-200 text-amber-800';
+          bedBanner.textContent = state.mode === 'share'
+            ? `ℹ 已選床位比佔床人數多 ${diff} 床，請確認是否多填了床位數。`
+            : `ℹ OK（含空床）：須佔床 ${calc.needBeds} 人，已選 ${calc.selectedBeds} 床（多 ${diff} 床，如非併房則負擔整間房費）。`;
+        } else {
+          bedBanner.className = 'rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-semibold leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-700';
+          bedBanner.textContent = `✔ 床位剛剛好！須佔床 ${calc.needBeds} 人，已選 ${calc.selectedBeds} 床。`;
+        }
+
+        // 5人以上配房提醒
+        const fiveBanner = document.getElementById('fivePlusBanner');
+        if (calc.totalPax >= 5) {
+          fiveBanner.className = 'mt-2 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-900 font-medium leading-relaxed';
+          fiveBanner.textContent = calc.needBeds >= 5
+            ? '📌 5人（含）以上皆佔床：建議報「雙人房＋三人房」，若需加房或6人以上請另行確認配房報價。'
+            : '📌 5人（含）以上含不佔床：請報「四人房」，其餘費用依實際人數與飯店規定另行計算報價。';
+        } else {
+          fiveBanner.className = 'mt-2 rounded-xl bg-tealbrand-soft border border-sky-200/80 px-3 py-2 text-xs text-navy leading-relaxed';
+          fiveBanner.textContent = '一般 4 人以內組合（可依家庭需求選擇雙人／三人／四人房）。';
+        }
+
+        // 英雄總金額卡 & 底部固定欄
+        document.getElementById('heroModePill').textContent = state.mode === 'share' ? '併房均分（床位）' : '整間訂房';
+        document.getElementById('heroTotal').textContent = fmt(calc.grandTotal);
+        document.getElementById('heroPax').textContent = calc.totalPax;
+        document.getElementById('heroAvg').textContent = calc.totalPax > 0 ? `NT$ ${fmt(calc.avgPerPerson)}` : '—';
+        document.getElementById('heroTourSub').textContent = `${fmt(calc.tourSub)} 元`;
+        document.getElementById('heroRoomSub').textContent = `${fmt(calc.roomSub)} 元`;
+
+        document.getElementById('barTotal').textContent = fmt(calc.grandTotal);
+        document.getElementById('barPax').textContent = calc.totalPax;
+        document.getElementById('barAvg').textContent = calc.totalPax > 0 ? `${fmt(calc.avgPerPerson)}` : '—';
+
+        // 比例條更新
+        const tourPct = calc.grandTotal > 0 ? Math.round((calc.tourSub / calc.grandTotal) * 100) : 50;
+        const roomPct = calc.grandTotal > 0 ? (100 - tourPct) : 50;
+        document.getElementById('barTour').style.width = `${tourPct}%`;
+        document.getElementById('barRoom').style.width = `${roomPct}%`;
+
+        // 費用明細折疊列表
+        const bdList = document.getElementById('breakdownList');
+        const rowsHtml = [];
+        calc.tourItems.filter(it => it.count > 0).forEach(it => {
+          rowsHtml.push(`
+            <div class="flex justify-between gap-2 tabular-nums">
+              <span>${it.label} × ${it.count}</span>
+              <span class="font-semibold">${fmt(it.sub)} 元</span>
+            </div>`);
+        });
+        calc.roomItems.filter(it => it.count > 0).forEach(it => {
+          const u = state.mode === 'share' ? `${fmt(Math.round(it.unit))}/床` : `${fmt(it.unit)}/間`;
+          rowsHtml.push(`
+            <div class="flex justify-between gap-2 tabular-nums text-amber-200">
+              <span>${it.label}${state.mode === 'share' ? '（併房）' : ''} ${u} × ${it.count}</span>
+              <span class="font-semibold">${fmt(Math.round(it.sub))} 元</span>
+            </div>`);
+        });
+        if (rowsHtml.length === 0) {
+          rowsHtml.push('<div class="text-sky-200/80 text-center py-1">目前尚無項目</div>');
+        }
+        bdList.innerHTML = rowsHtml.join('');
+
+        // 更新 LINE 文案（若使用者未手動編輯）
+        const lineArea = document.getElementById('lineMessageArea');
+        const btnRestore = document.getElementById('btnRestoreLineText');
+        if (!state.manualEdited) {
+          lineArea.value = buildLineMessage(calc);
+          btnRestore.classList.add('hidden');
+        } else {
+          btnRestore.classList.remove('hidden');
+        }
+
+        // 同步「直接開啟 LINE 傳送」連結（官方 LINE share URL）
+        updateLineShareLink(lineArea.value);
+      }
+
+      function updateLineShareLink(text) {
+        const link = document.getElementById('btnOpenLineShare');
+        link.href = 'https://line.me/R/share?text=' + encodeURIComponent(text || '');
+      }
+
+      function setMode(newMode) {
+        if (state.mode === newMode) return;
+        state.mode = newMode;
+        const btnRoom = document.getElementById('modeBtnRoom');
+        const btnShare = document.getElementById('modeBtnShare');
+        const hint = document.getElementById('modeHintText');
+
+        if (newMode === 'room') {
+          btnRoom.className = 'tap-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-navy shadow-sm';
+          btnRoom.setAttribute('aria-selected', 'true');
+          btnShare.className = 'tap-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-600';
+          btnShare.setAttribute('aria-selected', 'false');
+          hint.textContent = '薆悅酒店野柳渡假館｜假日整間計價，依房型贈翌日早餐。';
+        } else {
+          btnShare.className = 'tap-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-white text-navy shadow-sm';
+          btnShare.setAttribute('aria-selected', 'true');
+          btnRoom.className = 'tap-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-600';
+          btnRoom.setAttribute('aria-selected', 'false');
+          hint.textContent = '單人／少人數併房試算：下方數量改為選擇「床位數」，依整間房費均分計算。';
+        }
+        renderRoomRows();
+        updateAll();
+      }
+
+      // ============================================================
+      // 8. 出生日期判斷年齡層邏輯（基準出團日：116/3/6 = 2027-03-06）
+      // ============================================================
+      function classifyBirthDate(year, month, day) {
+        // 驗證日期合理性
+        const d = new Date(year, month - 1, day);
+        if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
+          return { error: '日期不正確，請重新確認年月日。' };
+        }
+        const yyyymmdd = year * 10000 + month * 100 + day;
+        if (yyyymmdd > 20270306) {
+          return { error: '出生日期晚於出團日（116/3/6），請重新確認。' };
+        }
+
+        const rocYear = year - 1911;
+        const rocStr = rocYear > 0 ? `民國 ${rocYear}/${month}/${day}` : `西元 ${year}/${month}/${day}`;
+
+        if (yyyymmdd <= 20150306) {
+          return { key: 'a12', tier: '12足歲以上（成人）', price: state.prices.p12, desc: `佔床・佔餐・有車位（${rocStr}）` };
+        } else if (yyyymmdd <= 20220306) {
+          return { key: 'a5', tier: '5歲～未滿12歲（佔床）', price: state.prices.p5, desc: `野柳學生票便宜40元・無不佔床選項（${rocStr}）` };
+        } else if (yyyymmdd <= 20240306) {
+          return { key: 'a3', tier: '3歲～未滿5歲（不佔床）', price: state.prices.p3, desc: `佔餐不佔床・有車位（${rocStr}）` };
+        } else {
+          return { key: 'a0', tier: '0歲～未滿3歲（不佔床）', price: state.prices.p0, desc: `不佔床不佔餐・有車位（${rocStr}）` };
+        }
+      }
+
+      function showAgeResult(res) {
+        const box = document.getElementById('ageResultBox');
+        const addBtn = document.getElementById('btnAddDetectedPax');
+        if (res.error) {
+          detectedAgeKey = null;
+          box.className = 'rounded-xl bg-red-50 border border-red-200 p-3.5 text-sm text-red-700 font-medium';
+          box.textContent = res.error;
+          addBtn.classList.add('hidden');
+          return;
+        }
+        detectedAgeKey = res.key;
+        box.className = 'rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-sm text-emerald-900';
+        box.innerHTML = `
+          <div class="font-bold text-base text-emerald-800">${res.tier}</div>
+          <div class="text-xs mt-1">${res.desc}</div>
+          <div class="text-sm font-extrabold text-navy mt-1.5 tabular-nums">團費單價：NT$ ${fmt(res.price)} /人（不含房費）</div>
+        `;
+        addBtn.classList.remove('hidden');
+      }
+
+      function parseRocInput(str) {
+        const cleaned = str.trim().replace(/[^\d/.\-]/g, '');
+        let y, m, d;
+        if (/^\d{6,7}$/.test(cleaned)) {
+          // 支援 1080512 或 990512 格式
+          d = parseInt(cleaned.slice(-2), 10);
+          m = parseInt(cleaned.slice(-4, -2), 10);
+          y = parseInt(cleaned.slice(0, -4), 10);
+        } else {
+          const parts = cleaned.split(/[/.\-]/).filter(Boolean);
+          if (parts.length !== 3) return { error: '請輸入如 108/05/12 或 1080512 的格式。' };
+          y = parseInt(parts[0], 10);
+          m = parseInt(parts[1], 10);
+          d = parseInt(parts[2], 10);
+        }
+        if (y < 1900) y += 1911; // 民國年轉西元年
+        return classifyBirthDate(y, m, d);
+      }
+
+      // ============================================================
+      // 9. Modal 開關控制
+      // ============================================================
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      // ============================================================
+      // 10. 事件綁定與初始化
+      // ============================================================
+      function bindEvents() {
+        // 委派事件：所有「− / ＋」步進按鈕
+        document.addEventListener('click', (e) => {
+          const btn = e.target.closest('.stepper-btn');
+          if (!btn) return;
+          const field = btn.dataset.field;
+          const delta = parseInt(btn.dataset.delta, 10);
+          state[field] = Math.max(0, (state[field] || 0) + delta);
+          updateAll();
+        });
+
+        // 委派事件：直接輸入數字
+        document.addEventListener('input', (e) => {
+          const inp = e.target;
+          if (inp.dataset && inp.dataset.direct) {
+            state[inp.dataset.direct] = safeInt(inp.value);
+            updateAll();
+          }
+        });
+
+        // 素食人數直接輸入
+        document.getElementById('inputVeg').addEventListener('input', (e) => {
+          state.veg = safeInt(e.target.value);
+          updateAll();
+        });
+
+        // 姓名輸入與清除
+        const inputName = document.getElementById('inputName');
+        inputName.addEventListener('input', (e) => {
+          state.name = e.target.value;
+          updateAll();
+        });
+        document.getElementById('btnClearName').addEventListener('click', () => {
+          state.name = '';
+          inputName.value = '';
+          inputName.focus();
+          updateAll();
+        });
+
+        // 快選範本按鈕
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = PRESETS[btn.dataset.preset];
+            if (!p) return;
+            state.manualEdited = false;
+            setMode(p.mode);
+            state.a12 = p.a12; state.a5 = p.a5; state.a3 = p.a3; state.a0 = p.a0;
+            state.r2 = p.r2;   state.r3 = p.r3; state.r4 = p.r4;
+            state.veg = p.veg;
+            updateAll();
+            showToast(`已套用「${btn.textContent.trim()}」組合`);
+          });
+        });
+
+        // 訂房模式切換
+        document.getElementById('modeBtnRoom').addEventListener('click', () => setMode('room'));
+        document.getElementById('modeBtnShare').addEventListener('click', () => setMode('share'));
+
+        // 智慧配房
+        document.getElementById('btnAutoRoom').addEventListener('click', autoAssignRooms);
+
+        // LINE 文案格式切換
+        const tplStd = document.getElementById('tplStandard');
+        const tplDet = document.getElementById('tplDetailed');
+        tplStd.addEventListener('click', () => {
+          state.tpl = 'standard';
+          state.manualEdited = false;
+          tplStd.className = 'tap-btn px-2.5 py-1 rounded-md font-semibold bg-white text-navy shadow-sm';
+          tplDet.className = 'tap-btn px-2.5 py-1 rounded-md font-medium text-slate-600';
+          updateAll();
+        });
+        tplDet.addEventListener('click', () => {
+          state.tpl = 'detailed';
+          state.manualEdited = false;
+          tplDet.className = 'tap-btn px-2.5 py-1 rounded-md font-semibold bg-white text-navy shadow-sm';
+          tplStd.className = 'tap-btn px-2.5 py-1 rounded-md font-medium text-slate-600';
+          updateAll();
+        });
+
+        // 附加繳費說明勾選
+        document.getElementById('chkIncludePayment').addEventListener('change', (e) => {
+          state.includePayment = e.target.checked;
+          if (state.includePayment && !state.paymentNote.trim()) {
+            showToast('提示：可至右上角「設定」填寫匯款帳號與截止日');
+          }
+          state.manualEdited = false;
+          updateAll();
+        });
+
+        // 手動編輯 LINE 文案偵測
+        const lineArea = document.getElementById('lineMessageArea');
+        lineArea.addEventListener('input', () => {
+          state.manualEdited = true;
+          document.getElementById('btnRestoreLineText').classList.remove('hidden');
+          updateLineShareLink(lineArea.value);
+        });
+        document.getElementById('btnRestoreLineText').addEventListener('click', () => {
+          state.manualEdited = false;
+          updateAll();
+          showToast('已恢復自動產生文案');
+        });
+
+        // 一鍵複製按鈕（主卡片 + 底部浮動欄共用邏輯）
+        function handleCopy(triggerBtn) {
+          const text = lineArea.value;
+          const ok = copyTextToClipboard(text);
+          if (ok) {
+            showToast('✔ 已複製 LINE 確認文案！可直接貼上');
+            const lbl = document.getElementById('copyBtnLabel');
+            const origText = lbl.textContent;
+            lbl.textContent = '已複製！請貼到 LINE';
+            setTimeout(() => { lbl.textContent = origText; }, 1800);
+          } else {
+            showToast('已幫您選取文字，請長按並點「拷貝」');
+          }
+        }
+        document.getElementById('btnCopyLine').addEventListener('click', (e) => handleCopy(e.currentTarget));
+        document.getElementById('btnCopyLineSticky').addEventListener('click', (e) => handleCopy(e.currentTarget));
+
+        // 手機版「檢視文案」平滑捲動
+        document.getElementById('btnJumpLine').addEventListener('click', () => {
+          document.getElementById('lineCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // 原生系統分享（Web Share API，若瀏覽器支援則顯示）
+        if (navigator.share) {
+          const shareBtn = document.getElementById('btnNativeShare');
+          shareBtn.classList.remove('hidden');
+          shareBtn.classList.add('flex');
+          shareBtn.addEventListener('click', async () => {
+            try {
+              await navigator.share({
+                title: '瑞城國小115學年度自強活動費用試算',
+                text: lineArea.value
+              });
+            } catch (err) {
+              // 使用者取消分享不需報錯
+            }
+          });
+        }
+
+        // 歸零重填確認 Modal
+        document.getElementById('btnResetAll').addEventListener('click', () => openModal('modalResetConfirm'));
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          state.name = '';
+          state.a12 = 0; state.a5 = 0; state.a3 = 0; state.a0 = 0;
+          state.r2 = 0;  state.r3 = 0; state.r4 = 0;
+          state.veg = 0;
+          state.manualEdited = false;
+          document.getElementById('inputName').value = '';
+          closeModal('modalResetConfirm');
+          updateAll();
+          showToast('已歸零重填');
+        });
+
+        // 生日快查 Modal
+        document.getElementById('btnOpenAgeChecker').addEventListener('click', () => openModal('modalAge'));
+        document.getElementById('inputDobDate').addEventListener('change', (e) => {
+          if (!e.target.value) return;
+          const [y, m, d] = e.target.value.split('-').map(n => parseInt(n, 10));
+          showAgeResult(classifyBirthDate(y, m, d));
+        });
+        document.getElementById('btnParseRoc').addEventListener('click', () => {
+          const val = document.getElementById('inputDobRoc').value;
+          if (!val.trim()) {
+            showAgeResult({ error: '請先輸入出生年月日。' });
+            return;
+          }
+          showAgeResult(parseRocInput(val));
+        });
+        document.getElementById('inputDobRoc').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('btnParseRoc').click();
+          }
+        });
+        document.getElementById('btnAddDetectedPax').addEventListener('click', () => {
+          if (!detectedAgeKey) return;
+          state[detectedAgeKey] += 1;
+          updateAll();
+          closeModal('modalAge');
+          showToast('已將此位參加者加入試算人數');
+        });
+
+        // 單價與匯款設定 Modal
+        document.getElementById('btnOpenSettings').addEventListener('click', () => {
+          document.getElementById('cfgP12').value = state.prices.p12;
+          document.getElementById('cfgP5').value  = state.prices.p5;
+          document.getElementById('cfgP3').value  = state.prices.p3;
+          document.getElementById('cfgP0').value  = state.prices.p0;
+          document.getElementById('cfgR2').value  = state.prices.r2;
+          document.getElementById('cfgR3').value  = state.prices.r3;
+          document.getElementById('cfgR4').value  = state.prices.r4;
+          document.getElementById('cfgPaymentNote').value = state.paymentNote;
+          openModal('modalSettings');
+        });
+        document.getElementById('btnSaveSettings').addEventListener('click', () => {
+          state.prices.p12 = safeInt(document.getElementById('cfgP12').value);
+          state.prices.p5  = safeInt(document.getElementById('cfgP5').value);
+          state.prices.p3  = safeInt(document.getElementById('cfgP3').value);
+          state.prices.p0  = safeInt(document.getElementById('cfgP0').value);
+          state.prices.r2  = safeInt(document.getElementById('cfgR2').value);
+          state.prices.r3  = safeInt(document.getElementById('cfgR3').value);
+          state.prices.r4  = safeInt(document.getElementById('cfgR4').value);
+          state.paymentNote = document.getElementById('cfgPaymentNote').value;
+          saveSettings();
+          renderPaxRows();
+          renderRoomRows();
+          updateAll();
+          closeModal('modalSettings');
+          showToast('✔ 已儲存單價與匯款設定');
+        });
+        document.getElementById('btnResetDefaults').addEventListener('click', () => {
+          document.getElementById('cfgP12').value = DEFAULT_PRICES.p12;
+          document.getElementById('cfgP5').value  = DEFAULT_PRICES.p5;
+          document.getElementById('cfgP3').value  = DEFAULT_PRICES.p3;
+          document.getElementById('cfgP0').value  = DEFAULT_PRICES.p0;
+          document.getElementById('cfgR2').value  = DEFAULT_PRICES.r2;
+          document.getElementById('cfgR3').value  = DEFAULT_PRICES.r3;
+          document.getElementById('cfgR4').value  = DEFAULT_PRICES.r4;
+          showToast('已帶入估價單預設單價，請點「儲存並套用」');
+        });
+
+        // 統一關閉 Modal（點擊 X 按鈕或半透明背景）
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        ['modalAge', 'modalSettings', 'modalResetConfirm'].forEach(id => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+      }
+
+      // 初始化入口
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          loadSettings();
+          renderPaxRows();
+          renderRoomRows();
+          bindEvents();
+          updateAll();
+        } catch (err) {
+          console.error('初始化失敗：', err);
+          showToast('頁面初始化發生異常，請重新整理');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
